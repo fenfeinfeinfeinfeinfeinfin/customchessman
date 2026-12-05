@@ -176,7 +176,7 @@ export class Lobby {
     }
     if (!a.u) return this.send(ws, {t:"err", e:"login"});
     if (m.t === "find") {
-      const mode = MODES.includes(m.mode) ? m.mode : "none";
+      const mode = (MODES.includes(m.mode) ? m.mode : "none") + (m.kind === "custom" ? "+c" : "");
       if (a.room) return;
       const other = this.state.getWebSockets().filter(w => w !== ws).map(w => [w, this.att(w)]).filter(([w, x]) => x.q === mode && x.u && x.u !== a.u && !x.room).sort((p, q) => p[1].qt - q[1].qt)[0];
       if (!other) { this.put(ws, {...a, q: mode, qt: Date.now()}); return this.send(ws, {t:"wait", online: this.online()}); }
@@ -184,8 +184,8 @@ export class Lobby {
       const ox = other[1];
       this.put(ws, {u: a.u, name: a.name, room, color: whiteIsMe ? "w" : "b", mode});
       this.put(other[0], {u: ox.u, name: ox.name, room, color: whiteIsMe ? "b" : "w", mode});
-      this.send(ws, {t:"match", room, mode, color: whiteIsMe ? "w" : "b", opp: ox.name});
-      this.send(other[0], {t:"match", room, mode, color: whiteIsMe ? "b" : "w", opp: a.name});
+      this.send(ws, {t:"match", room, mode: mode.replace("+c", ""), color: whiteIsMe ? "w" : "b", opp: ox.name});
+      this.send(other[0], {t:"match", room, mode: mode.replace("+c", ""), color: whiteIsMe ? "b" : "w", opp: a.name});
       return;
     }
     if (m.t === "cancel") { const {q, qt, ...rest} = a; this.put(ws, rest); return; }
@@ -194,7 +194,13 @@ export class Lobby {
       const mv = m.m || {};
       const ok = Number.isInteger(mv.f) && Number.isInteger(mv.to) && mv.f >= 0 && mv.f < 64 && mv.to >= 0 && mv.to < 64;
       if (!ok) return;
-      for (const p of this.peers(a.room, ws)) this.send(p, {t:"mv", m:{f: mv.f, to: mv.to, pr: typeof mv.pr === "string" ? mv.pr.slice(0, 1) : ""}, ms: Number(m.ms) || 0});
+      const o = (a.mode || "").endsWith("+c") && m.o && typeof m.o === "object" && JSON.stringify(m.o).length < 3000 ? m.o : undefined;
+      for (const p of this.peers(a.room, ws)) this.send(p, {t:"mv", m:{f: mv.f, to: mv.to, pr: typeof mv.pr === "string" ? mv.pr.slice(0, 1) : ""}, o, ms: Number(m.ms) || 0});
+      return;
+    }
+    if (m.t === "setup") {
+      if (!(a.mode || "").endsWith("+c") || !Array.isArray(m.p) || m.p.length > 40 || JSON.stringify(m.p).length > 12000) return;
+      for (const p of this.peers(a.room, ws)) this.send(p, {t:"setup", p: m.p});
       return;
     }
     if (m.t === "resign" || m.t === "flag") {
