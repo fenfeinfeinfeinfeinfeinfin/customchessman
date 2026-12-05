@@ -4,7 +4,7 @@ compatibility_date = "2025-01-01"
 
 [[kv_namespaces]]
 binding = "KV"
-id = "PUT_YOUR_KV_NAMESPACE_ID_HERE"
+id = "613bb343665c4c33baf501c40667f77b"
 
 [[durable_objects.bindings]]
 name = "LOBBY"
