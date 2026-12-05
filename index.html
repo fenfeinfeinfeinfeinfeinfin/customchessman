@@ -223,8 +223,12 @@ h1 span{-webkit-text-fill-color:var(--muted)}
     <div class="row"><input id="pat" value="wb" style="width:7em"> <span id="presets"></span></div></div>
     <div class="sec"><div class="stt">Players</div>
     <small>Pick any controller for each side. Stockfish on both sides = watch it play itself. <b>Stockfish</b> is the real engine (it reads standard chess and the three modifiers, and sees Cannon/Bomber as a Queen, Soldier as a Pawn, Helicopter as a Knight, General as a King, Missile launcher as a Bishop and Tank as a Rook — it only plays their moves, never their special abilities. Any other custom rule quietly falls back to the built-in search). <b>ChatGPT</b> shows 9999 Elo but that is fake: it is Stockfish at 1500 Elo that opens with the King’s Gambit (White) or King’s Indian (Black) and cheats — it can summon, duplicate, teleport and delete pieces, switch sides and go crazy. <b>Built-in bot</b> is this page’s own search and never uses Stockfish — it plays every setup and mode.</small>
-    <div class="row"><label>⚪ White <select id="ctW"><option value="human">Human (you)</option><option value="sf">Stockfish</option><option value="fsf">Fairy-Stockfish</option><option value="gpt">ChatGPT (9999 Elo*)</option><option value="bot">Built-in bot</option><option value="draw">DrawFish (plays for a draw)</option><option value="blunder">BlunderFish (tries to lose)</option></select></label><label>⚫ Black <select id="ctB"><option value="human">Human (you)</option><option value="sf" selected>Stockfish</option><option value="fsf">Fairy-Stockfish</option><option value="gpt">ChatGPT (9999 Elo*)</option><option value="bot">Built-in bot</option><option value="draw">DrawFish (plays for a draw)</option><option value="blunder">BlunderFish (tries to lose)</option></select></label></div>
+    <div class="row"><label>⚪ White <select id="ctW"><option value="net" hidden>Online player</option><option value="human">Human (you)</option><option value="sf">Stockfish</option><option value="fsf">Fairy-Stockfish</option><option value="gpt">ChatGPT (9999 Elo*)</option><option value="bot">Built-in bot</option><option value="draw">DrawFish (plays for a draw)</option><option value="blunder">BlunderFish (tries to lose)</option></select></label><label>⚫ Black <select id="ctB"><option value="net" hidden>Online player</option><option value="human">Human (you)</option><option value="sf" selected>Stockfish</option><option value="fsf">Fairy-Stockfish</option><option value="gpt">ChatGPT (9999 Elo*)</option><option value="bot">Built-in bot</option><option value="draw">DrawFish (plays for a draw)</option><option value="blunder">BlunderFish (tries to lose)</option></select></label></div>
     <div class="row"><label>White Elo <input id="eloW" type="number" min="500" max="3800" step="100" value="1400"></label><label>Black Elo <input id="eloB" type="number" min="500" max="3800" step="100" value="1400"></label><label>Bot-vs-bot delay (ms) <input id="bdl" type="number" min="0" max="5000" step="100" value="600"></label></div></div>
+   <div class="sec" id="netSec"><div class="stt">⏱ Timer &amp; 🌐 Online match</div>
+    <div class="row"><label>Timer <select id="tmr"><option value="none">No timer</option><option value="bullet">Bullet · 1 min</option><option value="blitz">Blitz · 5 min</option><option value="rapid">Rapid · 10 min</option></select></label></div>
+    <small>The timer works in singleplayer too (no increment; running out of time loses). <b>Online match</b> pairs you with another logged-in player for normal casual chess (standard board, no modifiers) using the timer chosen above. You need an account (👤 button) first.</small>
+    <div class="row"><button id="mmFind">🌐 Find online match</button><span id="mmSt"></span></div></div>
    <div class="sec"><div class="stt">Modifiers (stackable)</div><label class="chip" title="Nothing captured comes back: no revival, and a side can no longer promote to (or buy) a piece type it has lost."><input type="checkbox" id="modNB"> 🏚️ Nothing Built Can Last Forever</label><label class="chip" title="Every piece is invisible. Only the latest move is shown in the action bar."><input type="checkbox" id="modINV"> 👻 Invisible Pieces</label><label class="chip" title="Bishops, rooks and queens can only move/attack up to 2 squares. Knights are unaffected."><input type="checkbox" id="modTWO"> 📏 2 Squares Max</label><label class="chip" title="Every piece type gets a new random way of moving (your king might move like a knight, a pawn like a queen). Re-enabling the modifier reshuffles. Promoted pieces keep the new movement of their type. Custom pieces are unaffected unless they are stand-ins (military and police pieces), and then only their movement changes."><input type="checkbox" id="modWTF"> 🤪 What the fuck?</label><div id="wtfInfo" style="display:none;font-size:.78rem;opacity:.85;margin:2px 0 4px 6px;line-height:1.35"></div><label class="chip" title="Move or place any piece anywhere. You also can never be checkmated or stalemated."><input type="checkbox" id="ill"> 🛠️ Sacrifice The Rules</label><label class="chip">🗺️ Board size <select id="bsz"><option value="8">8×8</option><option value="10">10×10</option><option value="12">12×12</option><option value="14">14×14</option><option value="16">16×16</option></select></label></div><div class="sec"><div class="stt">Modes</div><div style="flex-basis:100%"><label class="chip" title="The back-rank pieces are shuffled (both sides identical, bishops on opposite colours, king between the rooks)."><input type="checkbox" id="f960"> 🎲 Fischer Random (Chess960)</label></div><div id="f960w" style="display:none;margin:2px 0 4px 18px"><button class="chip" id="f960r" type="button">🔄 Reroll</button> <small id="f960i"></small></div><label class="chip"><input type="checkbox" id="bm"> 📓 Baldi mode</label><label class="chip"><input type="checkbox" id="rm"> 😈 Ransom mode</label><label class="chip"><input type="checkbox" id="p2w"> 💰 Pay 2 Win</label><label class="chip"><input type="checkbox" id="pm"> 🦠 Parasite mode</label><button class="chip" id="pgb" type="button">🧬 Parasite designs</button><button class="chip" id="ugb" type="button">💀 Undead designs</button><label class="chip" id="wsLab" title="The Wither Storm — 30×30 boss mode." style="opacity:.55;display:none"><input type="checkbox" id="ws" disabled> <span id="wsTxt">🔒 The Wither Storm</span></label><div id="p2wOpts" class="row" style="display:none"><label>Income per turn ($) <input id="p2wInc" type="number" min="0" max="100" value="5"></label><label>Starting money ($) <input id="p2wMon" type="number" min="0" max="1000" value="0"></label><small style="flex-basis:100%">Both sides start with just a king — edit the board above to change that.</small></div></div>
   </div>
   <div class="row btns"><button class="go" id="start">Start game</button><button id="snb" title="Sound">🔊</button><button id="thm" title="Light / dark mode">☀️</button><button id="acc" title="Account">👤 Log in</button><button id="back">Back to setup</button><button id="revb">Game review</button><button id="rsg" style="display:none">🏳️ Resign</button><button id="rsgW" style="display:none">🏳️ White resigns</button><button id="rsgB" style="display:none">🏳️ Black resigns</button></div>
@@ -263,7 +267,7 @@ const ina=p=>p.dn||p.slp>0||p.fz>0||p.iz,ring=p=>p.age>=20?2:p.age>=10?1:0;
 let PID=0;const FRM={3:"p",4:"k",5:"n",6:"b",7:"r",8:"q"};const mk=(t0,c,sh=1)=>{const fr=FRM[t0],t=fr||t0;const p={t,c,sh,id:++PID};if(fr&&window.FIRE)window.FIRE.init(p,fr);if(t==="K")p.hc=5;if(t==="e"){p.sh=1;p.hp=999;p.cd1=0;p.cd2=0;p.cd3=0;p.ru=0}if(t==="0"){p.o=c;p.bt=3}if(t==="x"){p.sh=3;p.cd1=0;p.cd2=0;p.ac=2;p.fcd=0}if(t==="i"){p.sh=sh+1;p.cd1=0;p.cd2=0}if(t==="u"){p.sh=3;p.tp=0;p.cd2=0}if(t==="l")p.cdt=0;if(t==="T")p.sh=2;if(t==="c"){p.cd1=10;p.cd2=10}if(t==="N"){p.sh=1;p.hp=90;p.tp=0;p.age=0;p.cd2=0}if(t==="z")p.lv=0;return p};
 function std(){const b=Array(W*W).fill(null),o="rnbqkbnr",z=OF*W+OF;for(let f=0;f<W;f++){b[z+f]=mk(o[f],"w");b[z+W+f]=mk("p","w");b[z+6*W+f]=mk("p","b");b[z+7*W+f]=mk(o[f],"b")}return b}
 let S=null,setup=std(),mode="setup",tool="p",pc="w",sel=null,tg=new Set(),sw=false,last=[],busy=false,over=false,baldiOn=false,books=new Set(),mad=false,round=0,logs=[],opp="bot",me="w",CT={w:"human",b:"sf"},hist=[],GEN=0,NOISE=30;
-let madC=null,madT=0,ANIM=null,reps=new Map();const takeAnim=()=>{const a=ANIM;ANIM=null;return a},botName=c=>{const k=CT[c||(S?S.pat[S.pi]:"b")];return k==="draw"?"DrawFish":k==="blunder"?"BlunderFish":k==="sf"?(GPT[c||(S?S.pat[S.pi]:"b")]?"ChatGPT":"Stockfish"):k==="bot"?(GPT[c||(S?S.pat[S.pi]:"b")]?"ChatGPT":FSF[c||(S?S.pat[S.pi]:"b")]?"Fairy-Stockfish":"Built-in bot"):"Bot"};
+let madC=null,madT=0,ANIM=null,reps=new Map();const takeAnim=()=>{const a=ANIM;ANIM=null;return a},botName=c=>{const k=CT[c||(S?S.pat[S.pi]:"b")];return k==="draw"?"DrawFish":k==="blunder"?"BlunderFish":k==="sf"?(GPT[c||(S?S.pat[S.pi]:"b")]?"ChatGPT":"Stockfish"):k==="bot"?(NET[c||(S?S.pat[S.pi]:"b")]?NETNAME:GPT[c||(S?S.pat[S.pi]:"b")]?"ChatGPT":FSF[c||(S?S.pat[S.pi]:"b")]?"Fairy-Stockfish":"Built-in bot"):"Bot"};
 const twoHum=()=>CT.w==="human"&&CT.b==="human",bothBots=()=>CT.w!=="human"&&CT.b!=="human",pname=c=>twoHum()?(c==="w"?"White":"Black"):CT[c]==="human"?"You":botName(c)+(bothBots()?" ("+(c==="w"?"White":"Black")+")":"");
 const cur=()=>S.pat[S.pi],hc=c=>CT[c]==="human",other=c=>c==="w"?"b":"w";
 // ---- drawing ----
@@ -435,7 +439,7 @@ function mm(S,d,a,b,ply){const c=S.pat[S.pi];if(!S.b.some(p=>p&&sd(p)===c&&!OBJ(
 function ownPick0(S,L,nz){nz=nz==null?NOISE:nz;const c=S.pat[S.pi],r=[];for(const m of L){const T=cl(S);apply(T,m);r.push({m,s:mm(T,1,-1e9,1e9,1)+(Math.random()*nz-nz/2)})}r.sort((x,y)=>c==="w"?y.s-x.s:x.s-y.s);return r}
 // ---- Stockfish ----
 let sf=null,sfRes=null,sfC="b";
-var GPT={w:false,b:false},FSF={w:false,b:false};const sfMT=c=>{const e=elo(c);return e>3190?350+Math.round((e-3190)*1.1):350};const elo=c=>GPT[c]?1500:Math.max(500,Math.min(3800,+$(c==="b"?"eloB":"eloW").value||1400)),bdl=()=>Math.max(0,Math.min(5000,+$("bdl").value||0));
+var GPT={w:false,b:false},FSF={w:false,b:false},NET={w:false,b:false},NETNAME="Opponent";const sfMT=c=>{const e=elo(c);return e>3190?350+Math.round((e-3190)*1.1):350};const elo=c=>GPT[c]?1500:Math.max(500,Math.min(3800,+$(c==="b"?"eloB":"eloW").value||1400)),bdl=()=>Math.max(0,Math.min(5000,+$("bdl").value||0));
 function setElo(c){c=c||(S?S.pat[S.pi]:"w");NOISE=Math.max(elo(c)>=2800?.3:2,Math.min(100,30*(2000-elo(c))/600));if(sf){sf.postMessage("setoption name Skill Level value "+Math.max(0,Math.min(20,Math.round((elo(c)-800)/100))));if(elo(c)>=1320&&elo(c)<3190){sf.postMessage("setoption name UCI_LimitStrength value true");sf.postMessage("setoption name UCI_Elo value "+elo(c))}else sf.postMessage("setoption name UCI_LimitStrength value false")}}
 function mateShow(w,n){$("mate").textContent=n?"♚ Mate counter: "+(w==="w"?"White":"Black")+" mates in "+n:"♚ Mate counter: no forced mate seen"}
 var SFI=0,SFN="",SFB=["https://cdn.jsdelivr.net/npm/stockfish@19.0.1/bin/stockfish-19-lite-single","https://cdn.jsdelivr.net/npm/stockfish@19.0.1/src/stockfish-19-lite-single","https://unpkg.com/stockfish@19.0.1/bin/stockfish-19-lite-single"],SFU=[{emb:1},...SFB.map(b=>({u:b+".js",w:b+".wasm"})),"https://cdnjs.cloudflare.com/ajax/libs/stockfish.js/10.0.2/stockfish.js","https://cdn.jsdelivr.net/npm/stockfish.js@10.0.2/stockfish.js","https://cdn.jsdelivr.net/npm/stockfish@10.0.2/src/stockfish.js"];
@@ -589,7 +593,7 @@ $("start").onclick=()=>{
  if(!setup.some(p=>p&&p.c==="w")||!setup.some(p=>p&&p.c==="b"))return status("Each side needs at least one piece.");
  if(setup.some((p,i)=>p&&(p.t==="p"||p.t==="s"||p.t==="j")&&(RW(i)===0||RW(i)===W-1)))return status("Pawns/soldiers can’t be on the first or last rank.");
  const pat=($("pat").value.toLowerCase().match(/[wb]/g)||[]).join("");if(!pat.includes("w")||!pat.includes("b"))return status("Turn order needs both w and b.");
- GPT={w:$("ctW").value==="gpt",b:$("ctB").value==="gpt"};FSF={w:$("ctW").value==="fsf",b:$("ctB").value==="fsf"};CT={w:(GPT.w||FSF.w)?"bot":$("ctW").value,b:(GPT.b||FSF.b)?"bot":$("ctB").value};{const hum=["w","b"].filter(c=>CT[c]==="human");me=hum.length===1?hum[0]:"w";opp=hum.length===2?"self":hum.length===0?"bots":"bot"}
+ GPT={w:$("ctW").value==="gpt",b:$("ctB").value==="gpt"};FSF={w:$("ctW").value==="fsf",b:$("ctB").value==="fsf"};NET={w:$("ctW").value==="net",b:$("ctB").value==="net"};CT={w:(GPT.w||FSF.w||NET.w)?"bot":$("ctW").value,b:(GPT.b||FSF.b||NET.b)?"bot":$("ctB").value};{const hum=["w","b"].filter(c=>CT[c]==="human");me=hum.length===1?hum[0]:"w";opp=hum.length===2?"self":hum.length===0?"bots":"bot"}
  ["w","b"].forEach(c=>{if($(c==="w"?"setW":"setB").value==="undead"){const b0=OF*W+OF+(c==="w"?0:7*W);[0,7].forEach(f=>{const q=setup[b0+f];if(q&&"JCM".includes(q.t)&&q.c===c)setup[b0+f]=mk("JCM"[rnd(3)],c,q.sh)})}});S={b:setup.map(p=>p&&{...p}),pat,pi:0,tcd:{w:0,b:0},fn:fnSetup+1,bal:null,ep:null,heli:null,eh:null,rn:null,rs:null,rt:0,rtg:null,rq:null,fq:[],p2w:$("p2w").checked,inc:Math.max(0,+$("p2wInc").value||0),mon:{w:Math.max(0,+$("p2wMon").value||0),b:Math.max(0,+$("p2wMon").value||0)}};cann=null;
  S.b.forEach((p,i)=>{if(p){p.s0=i;if(S.p2w){p.up=1;p.at=[]}}});if(S.p2w)S.mon[S.pat[0]]+=S.inc;S.hadE=S.b.some(q=>q&&(q.t==="e"||q.t==="K"));S.dead=S.b.some(p=>p&&p.t==="c")?{w:[],b:[]}:null;reps=new Map();ANIM=null;
  mode="play";ILL=$("ill").checked;ED=false;edSec.style.display=ILL?"":"none";edt.style.display=ILL?"":"none";edt.textContent="♟ Moving pieces (click to place instead)";over=false;busy=false;sel=null;tg=new Set();sw=false;last=[];mad=false;madC=null;madT=0;books.clear();round=0;logs=[];hist=[];$("log").innerHTML="";$("abil").innerHTML="";
@@ -601,9 +605,10 @@ const LBL=[["Best",15,"#26a69a"],["Excellent",35,"#66bb6a"],["Good",80,"#9ccc65"
 const bsz8=()=>W===8;
 $("revx").onclick=()=>{$("rev").style.display="none"};
 $("revb").onclick=async()=>{if(!hist.length)return status("Play some moves first.");if(busy&&!over)return;
- const R=$("rev");R.style.display="grid";const body=$("rbody"),rows=[];const useSF=!!sf&&bsz8()&&hist.every(h=>h.S0&&sfReadable(h.S0));
- for(let k=0;k<hist.length;k++){body.textContent="Analysing move "+(k+1)+"/"+hist.length+" ("+(useSF?(SFN||"Stockfish"):"built-in engine")+")…";await sleep(0);
+ const R=$("rev");R.style.display="grid";const body=$("rbody"),rows=[];const useF=(FSF.w||FSF.b)&&window.FREADY&&await window.FREADY(),useSF=!useF&&!!sf&&bsz8()&&hist.every(h=>h.S0&&sfReadable(h.S0));
+ for(let k=0;k<hist.length;k++){body.textContent="Analysing move "+(k+1)+"/"+hist.length+" ("+(useF?"Fairy-Stockfish":useSF?(SFN||"Stockfish"):"built-in engine")+")…";await sleep(0);
   const h=hist[k];let best,pl;if(useSF&&h.m.k==="m"){const b=await sfScore(h.S0,h.c,null,150),p=await sfScore(h.S0,h.c,sfUci(h.m),150);if(b!=null&&p!=null){const sg=h.c==="w"?1:-1;best=sg*b;pl=sg*Math.min(p,b)}}
+  if(useF&&h.m.k==="m"&&best===undefined){const b=await window.FSCORE(h.S0,h.c,null,150),p=b==null?null:await window.FSCORE(h.S0,h.c,h.m,150);if(b!=null&&p!=null){const sg=h.c==="w"?1:-1;best=sg*b;pl=sg*Math.min(p,b)}}
   if(best===undefined){const r=ownPick(h.S0,legal(h.S0,h.c),0);best=r[0].s;const e=r.find(x=>same(x.m,h.m));pl=e?e.s:best}
   const loss=Math.max(0,h.c==="w"?best-pl:pl-best);
   const T=S,lb=LBL.find(x=>loss<=x[1]);S.b&&0;rows.push({h,ev:Math.max(-800,Math.min(800,pl)),loss,lb,txt:(()=>{const q=h.S0.b[h.m.from],y=q?(SYM[q.t]||q.t):"";return h.m.k==="m"?(h.m.cr?(h.m.to>h.m.from?"O-O":"O-O-O"):y+" "+i2sq(h.m.from)+"→"+i2sq(h.m.to)+(h.m.promo?"="+h.m.promo.toUpperCase():"")):({s:"Swoon",x:"X-Slash",a:"Anti-Check",X:"Kris X Slash",D:"Defend",R:"Rude Buster",H:"Heal",F:"Defend",M:"Missile",S:"Shoot",e:"End turn",K:"Queen cannon",g:"Give to Ransom",W:"Rise",Z:"Necromancy",V:"Vampire bite",L:"Raise zombies",I:"Iceshock",P:"Heal Prayer",Y:"Sleep Mist",A:"Sleep Mist (all)",G:"Snowgrave",B:"Bomb",Q:"FRIENDs",U:"Rushdown",CH:"h4x",CM:"m0rph",CS:"sw1tch",CY:"Team c00lk1dd"})[h.m.k]||"Ability"})()})}
@@ -4369,26 +4374,71 @@ function loadFairy(){if(fst!==0)return;fst=1;
  if(typeof SharedArrayBuffer!=="function"||typeof Worker!=="function"||self.crossOriginIsolated!==true){fst=-1;note("Fairy-Stockfish can’t run here (isolated: "+self.crossOriginIsolated+" · SharedArrayBuffer: "+(typeof SharedArrayBuffer)+" · Worker: "+(typeof Worker)+") — using built-in search instead");return}
  try{const D=window.FSF_DATA;if(!D){fst=-1;return}
   const U=(s,t)=>URL.createObjectURL(new Blob([u8(s)],{type:t})),jsU=U(D.js,"text/javascript"),wkU=U(D.wk,"text/javascript"),waU=U(D.wa,"application/wasm");
-  const code="importScripts('"+jsU+"');let eng=null,q=[];const F=self.Stockfish||self.Fairystockfish;F({mainScriptUrlOrBlob:'"+jsU+"',locateFile:f=>f.endsWith('.wasm')?'"+waU+"':f.endsWith('worker.js')?'"+wkU+"':f}).then(sf=>{eng=sf;sf.addMessageListener(l=>postMessage(l));q.forEach(m=>sf.postMessage(m));q=[]}).catch(()=>postMessage('FAIRYFAIL'));onmessage=e=>{eng?eng.postMessage(e.data):q.push(e.data)};";
+  const code="importScripts('"+jsU+"');let eng=null,q=[];const F=self.Stockfish||self.Fairystockfish;F({mainScriptUrlOrBlob:'"+jsU+"',locateFile:f=>f.endsWith('.wasm')?'"+waU+"':f.endsWith('worker.js')?'"+wkU+"':f}).then(sf=>{eng=sf;sf.addMessageListener(l=>postMessage(l));q.forEach(m=>H(m));q=[]}).catch(()=>postMessage('FAIRYFAIL'));const H=m=>{if(m&&m.ini){eng.FS.writeFile('/v.ini',m.ini);eng.postMessage('setoption name VariantPath value /v.ini')}else eng.postMessage(m)};onmessage=e=>{eng?H(e.data):q.push(e.data)};";
   const w=new Worker(URL.createObjectURL(new Blob([code],{type:"text/javascript"})));
   const fail=()=>{if(fst===2)return;fst=-1;try{w.terminate()}catch(e){}fw=null;note("Fairy-Stockfish couldn’t load — it will use the built-in search instead")};
   w.onmessage=e=>{const l=typeof e.data==="string"?e.data:"";
    if(l==="FAIRYFAIL")fail();else if(l==="uciok"){w.postMessage("setoption name UCI_Variant value chess");w.postMessage("isready")}
    else if(l==="readyok"&&fst===1){fst=2;fw=w;note("Fairy-Stockfish ready (separate engine) · Stockfish for normal players")}
+   else if(l.startsWith("info")&&l.includes(" score ")&&!/multipv (?!1\b)/.test(l)){const d=/depth (\d+)/.exec(l),cp=/score cp (-?\d+)/.exec(l),mt=/score mate (-?\d+)/.exec(l),pv=/ pv (.+)$/.exec(l),g=fC==="w"?1:-1;
+    if(mt)fsco=(+mt[1]>0?1:-1)*(100000-Math.abs(+mt[1]));else if(cp)fsco=+cp[1];
+    if(fmode==="pick"){try{evBar(mt?(+mt[1]>0?1:-1)*g*(100000-Math.abs(+mt[1])):cp?g*(+cp[1]):null)}catch(e){}
+     try{if(mt){const n=+mt[1];mateShow(n>0?fC:other(fC),Math.abs(n))}else mateShow()}catch(e){}
+     $("think").innerHTML="Fairy-Stockfish · depth "+(d?d[1]:"?")+" · eval "+(cp?(g*cp[1]/100>0?"+":"")+(g*cp[1]/100).toFixed(2):mt?"mate":"?")+"<br>Line: "+(pv?pv[1].split(" ").slice(0,4).join(" "):"")}}
    else if(l.startsWith("bestmove")&&fres){const f=fres;fres=null;f(l.split(" ")[1])}};
   w.onerror=fail;w.postMessage("uci");setTimeout(()=>{if(fst===1)fail()},20000)}catch(e){fst=-1}}
 const std=()=>{try{if(W!==8||S.pz||S.p2w||S.rn!=null||S.heli!=null||S.eh!=null||S.bal!=null)return false;if(typeof TAG!=="undefined"&&TAG.on)return false;if(typeof INF!=="undefined"&&INF.on)return false;
  return S.pat.length===2&&S.pat[0]!==S.pat[1]&&S.b.every(p=>!p||("pnbrqk".includes(p.t)&&p.sh===1&&p.ry==null&&!p.fr))}catch(e){return false}};
 const modOnly=()=>MOD&&!MOD.wtf&&(MOD.nb||MOD.inv||MOD.two)&&std();
 {const _s=$("start").onclick;$("start").onclick=function(){const r=_s&&_s.apply(this,arguments);if(FSF.w||FSF.b)loadFairy();return r}}
+/* ---- universal adapter: describe ANY game position to Fairy-Stockfish (board size, stand-in pieces, shuffled movement, odd setups) ---- */
+const FIN={};let iniAll="",FFAIL=0,fsco=null,fmode="",fC="w",fsc=false,fvar="",fini="",fstr="";
+const fsetup=(A,lim)=>{if(A.ini&&A.ini!==fini){fini=A.ini;fvar="";fw.postMessage({ini:A.ini})}if(fvar!==A.name){fvar=A.name;fw.postMessage("setoption name UCI_Variant value "+A.name)}if(fstr!==lim){fstr=lim;if(lim==="full"){fw.postMessage("setoption name Skill Level value 20");fw.postMessage("setoption name UCI_LimitStrength value false")}else{const e=+lim;fw.postMessage("setoption name Skill Level value "+Math.max(0,Math.min(20,Math.round((e-800)/100))));if(e>=1320&&e<2850){fw.postMessage("setoption name UCI_LimitStrength value true");fw.postMessage("setoption name UCI_Elo value "+e)}else fw.postMessage("setoption name UCI_LimitStrength value false")}}};
+const LCACHE={};
+function probeSig(tt,sq){try{const T=cl(S);T.b=new Array(W*W).fill(null);T.b[sq]=mk(tt,"w");const a=att(T,sq),o=new Set();(a.forEach?a:[...a]).forEach(j=>o.add((j%W-sq%W)+","+(RW(j)-RW(sq))));return o}catch(e){return new Set()}}
+function letterFor(t){const wtf=!!(MOD&&MOD.wtf),key=W+"|"+OF+"|"+(wtf?1+JSON.stringify(typeof WT!=="undefined"?WT:0):0)+"|"+t;if(LCACHE[key])return LCACHE[key];let L;
+ if(wtf&&typeof wtOf==="function"&&wtOf(t)){const v=wtOf(t);L=v==="k"?"q":(SFM[v]&&SFM[v]!=="k"?SFM[v]:(v.length===1&&"pnbrq".indexOf(v)>=0?v:"q"))}
+ else if(!wtf&&SFM[t]&&SFM[t]!=="k")L=SFM[t];
+ else{const sq=Math.floor(W/2)-1+W*(Math.floor(W/2)-1),mine=probeSig(t,sq);let best="n",bs=-1;
+  for(const b of "pnbrq"){const o=probeSig(b,sq);let i=0;mine.forEach(x=>{if(o.has(x))i++});const u=mine.size+o.size-i,j=u?i/u:0;if(j>bs){bs=j;best=b}}
+  L=best}
+ return LCACHE[key]=L}
+function adapt(c,Sx){try{Sx=Sx||S;
+ if(!Sx||new Set(Sx.pat||S.pat).size!==2||W>10||W<4)return null;
+ const B=Sx.b,rows=[];const kc={w:0,b:0};
+ for(let y=W-1;y>=0;y--){let s="",n=0;for(let x=0;x<W;x++){let p=B[x+W*y];if(p&&(OBJ(p)||p.c==="p"||p.dn))p=null;
+   if(p){if(n){s+=n;n=0}const col=sd(p)==="b"?"b":"w";let L;if(RY(p)&&kc[col]===0){L="k";kc[col]=1}else L=RY(p)?"q":letterFor(p.t);s+=col==="w"?L.toUpperCase():L}else n++}
+  if(n)s+=n;rows.push(s)}
+ if(kc.w<1||kc.b<1)return null;
+ if(inChk(Sx,other(c)))return null;
+ let cr="";if(W===8&&OF===0){const ok=(k,rr,col)=>B[k]&&B[k].t==="k"&&B[k].c===col&&!B[k].mv&&B[rr]&&B[rr].t==="r"&&B[rr].c===col&&!B[rr].mv;
+  if(ok(4,7,"w"))cr+="K";if(ok(4,0,"w"))cr+="Q";if(ok(60,63,"b"))cr+="k";if(ok(60,56,"b"))cr+="q"}
+ const fen=rows.join("/")+" "+c+" "+(cr||"-")+" "+(Sx.ep!=null?i2sq(Sx.ep):"-")+" 0 1";
+ const std8=W===8&&OF===0,name=std8?"chess":"g"+W+"_"+OF;let ini=null;
+ if(!std8&&!FIN[name]){FIN[name]=1;const e=[];for(let i=0;i<W;i++)e.push("");
+  const sf0=["K"+(W>1?(W-1):""),...Array(W-2).fill(W),"k"+(W>1?(W-1):"")];
+  const first="K"+(W-1>1?W-1:""),last="k"+(W-1>1?W-1:""),mid=[];for(let i=0;i<W-2;i++)mid.push(String(W));
+  const start=[last,...mid,first].join("/")+" w - - 0 1";
+  iniAll+="["+name+":chess]\nmaxFile = "+W+"\nmaxRank = "+W+"\nstartFen = "+start+"\npromotionRegionWhite = *"+W+"\npromotionRegionBlack = *1\ndoubleStepRegionWhite = *"+(OF+2)+"\ndoubleStepRegionBlack = *"+(OF+7>W?W-1:OF+7)+"\ncastling = false\n\n";ini=iniAll}
+ else if(!std8&&FIN[name]===1)ini=iniAll;
+ const L=legal(Sx,c).filter(m=>m.k==="m");if(!L.length)return null;
+ const pl=m=>m.promo?letterFor(m.promo):"",uci=m=>i2sq(m.from)+i2sq(m.to)+pl(m),sm=[...new Set(L.map(uci))].join(" ");
+ return{fen,name,ini,sm,uci,find:s=>{const cd=L.filter(m=>uci(m)===s);return cd.find(m=>!m.promo||m.promo===letterFor(m.promo))||cd[0]||null}}}catch(e){console.error("adapt",e);return null}}
+window.FADAPT=adapt;window.FLET=letterFor;window.FWK=()=>fw;window.FDBG=()=>({fst,fsc,fres:!!fres,fmode,fsco});window.FREADY=async()=>{if(!(typeof SharedArrayBuffer==="function")||fst===-1)return false;loadFairy();const t0=Date.now();while(fst===1&&Date.now()-t0<15000)await sleep(100);return fst===2&&!!fw};
+window.FSCORE=async function(Sx,c,m,ms){try{if(fst!==2||!fw)return null;{const t0=Date.now();while((fres||fsc||fmode==="pick")&&Date.now()-t0<5000)await sleep(40)}if(fres||fsc||fmode==="pick")return null;const A=adapt(c,Sx);if(!A)return null;const sm=m?A.uci(m):A.sm;if(!sm)return null;
+  fsc=true;fsco=null;fmode="";const done=await new Promise(rs=>{const my=()=>rs(true);fres=my;fsetup(A,"full");
+   fw.postMessage("position fen "+A.fen);fw.postMessage("go movetime "+ms+" searchmoves "+sm);setTimeout(()=>{if(fres===my)fres=null;rs(false)},ms+3000)});
+  fsc=false;return done?fsco:null}catch(e){fsc=false;return null}};
 {const _bp=botPick;botPick=async function(){const c=cur();
- if(CT[c]==="bot"&&FSF[c]&&!(MOD&&MOD.wtf)&&std()&&fst!==-1){loadFairy();if(fst===1&&!sf){const t0=Date.now();while(fst===1&&Date.now()-t0<8000)await sleep(100)}
-  if(fst===2&&fw){const L=legal(S,c).filter(m=>m.k==="m");if(L.length){status(pname(c)+" is thinking…");$("think").textContent="Fairy-Stockfish thinking…";
-   const sm=L.map(m=>i2sq(m.from)+i2sq(m.to)+(m.promo||"")).join(" "),e=elo(c);
-   const s=await new Promise(rs=>{fres=rs;fw.postMessage("setoption name Skill Level value "+Math.max(0,Math.min(20,Math.round((e-800)/100))));
-    if(e>=1320&&e<3190){fw.postMessage("setoption name UCI_LimitStrength value true");fw.postMessage("setoption name UCI_Elo value "+e)}else fw.postMessage("setoption name UCI_LimitStrength value false");
-    fw.postMessage("position fen "+fenOf(S,c));fw.postMessage("go movetime "+sfMT(c)+" searchmoves "+sm);setTimeout(()=>{if(fres===rs){fres=null;rs(null)}},8000)});
-   if(s){const m=L.find(m=>i2sq(m.from)+i2sq(m.to)+(m.promo||"")===s);if(m){$("think").textContent="Fairy-Stockfish · picked "+desc(m);return m}}}}}
+ if(CT[c]==="bot"&&FSF[c]&&fst!==-1){const A=adapt(c);if(A){loadFairy();if(fst===1){const t0=Date.now();while(fst===1&&Date.now()-t0<15000)await sleep(100)}
+  if(fst===2&&fw){status(pname(c)+" is thinking…");$("think").textContent="Fairy-Stockfish thinking…";const e=elo(c);
+   if(fsc){try{fw.postMessage("stop")}catch(x){}const t0=Date.now();while(fsc&&Date.now()-t0<1500)await sleep(30)}
+   fmode="pick";fC=c;fsco=null;
+   const s=await new Promise(rs=>{fres=rs;fsetup(A,String(e));
+    fw.postMessage("position fen "+A.fen);fw.postMessage("go movetime "+(sfMT(c)+(W>8?400:0))+" searchmoves "+A.sm);setTimeout(()=>{if(fres===rs)fres=null;rs(null)},9000)});
+   fmode="";let m=s&&A.find(s);if(m&&legal(S,c).some(q=>q.k!=="m"&&q.k!=="e")){try{const bi=await _bp.apply(this,arguments);if(bi&&bi.k!=="m"&&bi.k!=="e")m=bi}catch(x){}}
+   if(m){FFAIL=0;if(!/depth/.test($("think").textContent))$("think").textContent="Fairy-Stockfish · picked "+desc(m);return m}
+   if(!s&&++FFAIL>=2){fst=-1;try{fw.terminate()}catch(x){}fw=null;note("Fairy-Stockfish stopped answering — using built-in search instead")}}}}
  if(CT[c]==="sf"&&modOnly()&&sf){const L=legal(S,c).filter(m=>m.k==="m");
   if(L.length){status(pname(c)+" is thinking…");$("think").textContent="Stockfish thinking…";
    const sq=m=>i2sq(m.from)+i2sq(m.to)+(m.promo||""),sm=L.map(sq).join(" ");setElo(c);sfC=c;
@@ -7208,15 +7258,15 @@ function jagSide(side){const bw=$("bwrap");if(!bw||!SA.on||over)return;SA.jag=SA
 const par=$("bwrap").parentNode;par.style.position="relative";
 const bar=document.createElement("div");bar.id="evbar";bar.innerHTML='<div id="evbk"></div><div id="evwh"></div><span id="evt">0.0</span>';par.appendChild(bar);
 let cur0=0,tm=null,busyBG=false;
-function evShow(){const on=mode==="play"&&S&&(CT.w==="sf"||CT.b==="sf")&&W===8;bar.style.display=on?"block":"none";return on}
+function evShow(){const on=mode==="play"&&S&&(((CT.w==="sf"||CT.b==="sf")&&W===8)||((FSF.w||FSF.b)&&W<=10));bar.style.display=on?"block":"none";return on}
 function place(){if(!evShow())return;const bw=$("bwrap"),r=bw.getBoundingClientRect(),p=par.getBoundingClientRect();
   bar.style.left=Math.max(2,r.left-p.left-(document.documentElement.classList.contains("fsm")?36:20))+"px";bar.style.top=(r.top-p.top)+"px";bar.style.height=r.height+"px"}
 window.evBar=function(cp){if(cp==null)return;cur0=cp;const mate=Math.abs(cp)>90000,pct=mate?(cp>0?100:0):50+50*(2/(1+Math.exp(-0.00368208*cp))-1);
   $("evwh").style.height=pct+"%";$("evt").textContent=mate?"M"+(100000-Math.abs(cp)):(cp>0?"+":"")+(cp/100).toFixed(1);
   $("evt").style.top=cp>=0?"auto":"2px";$("evt").style.bottom=cp>=0?"2px":"auto";$("evt").style.color=cp>=0?"#222":"#eee";place()};
 {const _r=render;render=function(){_r.apply(this,arguments);try{if(!evShow())return;place();if(!hist.length)evBar(0);
-  clearTimeout(tm);tm=setTimeout(async()=>{try{if(busyBG||!sf||sfRes||busy||over||mode!=="play"||!S||CT[cur()]!=="human"||!sfReadable(S)||!sfSane(S,cur()))return;busyBG=true;
-    const c=cur(),cp=await sfScore(S,c,null,250);if(cp!=null&&S&&cur()===c)evBar(c==="w"?cp:-cp)}catch(e){}busyBG=false},450)}catch(e){}}}
+  clearTimeout(tm);tm=setTimeout(async()=>{try{const uF=(FSF.w||FSF.b)&&window.FSCORE;if(busyBG||busy||over||mode!=="play"||!S||CT[cur()]!=="human")return;if(!uF&&(!sf||sfRes||!sfReadable(S)||!sfSane(S,cur())))return;busyBG=true;
+    const c=cur(),cp=uF?await window.FSCORE(S,c,null,250):await sfScore(S,c,null,250);if(cp!=null&&S&&cur()===c)evBar(c==="w"?cp:-cp)}catch(e){}busyBG=false},450)}catch(e){}}}
 addEventListener("resize",place);
 
 /* ---------- full screen ---------- */
@@ -9457,7 +9507,7 @@ function nbook(c){try{if(W!==8||MOD.nb||MOD.inv||MOD.two||MOD.wtf||S.pat.length!
  const key=hist.map(h=>i2sq(h.m.from)+i2sq(h.m.to)).join(" "),a=BK[key];if(!a)return null;
  const u=a[Math.floor(Math.random()*a.length)];return legal(S,c).find(m=>m.k==="m"&&i2sq(m.from)+i2sq(m.to)===u)||null}catch(e){return null}}
 {const _bp=botPick;botPick=async function(){const c=cur();
- if(!over&&CT[c]==="bot"&&!GPT[c]){const m=nbook(c);if(m){status(pname(c)+" is thinking…");await sleep(350);$("think").textContent="Built-in bot · opening book: "+desc(m);return m}}
+ if(!over&&CT[c]==="bot"&&!GPT[c]&&!(typeof FSF!=="undefined"&&FSF[c])){const m=nbook(c);if(m){status(pname(c)+" is thinking…");await sleep(350);$("think").textContent="Built-in bot · opening book: "+desc(m);return m}}
  return _bp.apply(this,arguments)}}
 })();
 </script>
@@ -9551,6 +9601,100 @@ function sayMove(c,m){try{const p=S.b[m.from],t=S.b[m.to];if(t&&t.c!==c&&Math.ra
 {const _s=$("start").onclick;$("start").onclick=function(){GS.lastPly=-99;GS.say="";GS.lastTxt="";const r=_s.apply(this,arguments);try{if((GPT.w||GPT.b)&&mode==="play")say("start")}catch(e){}return r}}
 {const _e=end;end=function(t){const was=over,r=_e.apply(this,arguments);try{if(!was&&over&&(GPT.w||GPT.b)){const mated=cur();if(/Checkmate/.test(t)){say(GPT[mated]?"lose":"mate")}else if(/You win/.test(t)){say("lose")}else if(/ChatGPT wins/.test(t)){say("mate")}}}catch(e){}return r}}
 window.GPTBOT={ability,book,say};
+})();
+</script>
+<script>
+/* ===== TIMERS + ONLINE MATCHMAKING ===== */
+(function(){
+const MS={bullet:60000,blitz:300000,rapid:600000},LBL={none:"No timer",bullet:"Bullet · 1 min",blitz:"Blitz · 5 min",rapid:"Rapid · 10 min"};
+const CLK={on:false,w:0,b:0,last:0};
+const fmt=ms=>{ms=Math.max(0,ms);if(ms<10000)return(ms/1000).toFixed(1);const s=Math.ceil(ms/1000);return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")};
+const mmss=ms=>{const s=Math.floor(ms/1000);return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")};
+let ws=null,wsReady=false,netOn=false,searching=false,t0=0,tk=0,room=null,myC="w",inbox=[],pending=null,tmode="none",authCb=null,onlineN=0,fromCancel=false;
+window.CLKDBG=CLK;window.NETSTATE=()=>({netOn,searching,room,myC,tmode});
+const msg=t=>{const e=$("mmSt");if(e)e.textContent=t};
+const sess=()=>{try{const o=JSON.parse(localStorage.getItem("cfa_session")||"null");return o&&o.t&&o.u?o:null}catch(e){return null}};
+const addr=()=>{const u=String(typeof WORKSHOP_URL!=="undefined"?WORKSHOP_URL:"").trim();return /^https?:\/\//i.test(u)?u.replace(/^http/i,"ws"):""};
+const send=o=>{try{if(ws&&ws.readyState===1)ws.send(JSON.stringify(o))}catch(e){}};
+/* ---------- clocks ---------- */
+function initClock(k){const ms=MS[k]||0;CLK.on=!!ms;CLK.w=CLK.b=ms;CLK.last=Date.now()}
+function tickNow(){const n=Date.now(),dt=n-CLK.last;CLK.last=n;if(!CLK.on||over||mode!=="play"||!S)return;CLK[cur()]-=dt}
+function flagCheck(){if(!CLK.on||over||mode!=="play"||!S)return;const c=cur();if(CLK[c]>0)return;
+ if(netOn&&NET[c]){if(CLK[c]<=-4000)end("⏱ "+NETNAME+" ran out of time — "+res(other(c)));return}
+ CLK[c]=0;if(netOn)send({t:"flag"});end("⏱ "+(twoHum()?(c==="w"?"White":"Black"):pname(c))+" ran out of time — "+res(other(c)))}
+function paint(){["ptop","pbot"].forEach(id=>{const el=$(id);if(!el)return;let sp=el.querySelector(".tclk");
+ if(!CLK.on||mode!=="play"||!S){if(sp)sp.remove();return}
+ const c=/(^| )w( |$)/.test(el.className)?"w":"b";
+ if(!sp){sp=document.createElement("span");sp.className="tclk";sp.style.cssText="margin-left:auto;font:700 1.15em ui-monospace,monospace;padding:2px 9px;border-radius:8px;background:rgba(0,0,0,.35);color:#fff;min-width:3.4em;text-align:center";el.appendChild(sp)}
+ sp.dataset.c=c;const act=!over&&cur()===c;sp.textContent=fmt(CLK[c]);sp.style.background=act?(CLK[c]<10000?"#b71c1c":"#2e7d32"):"rgba(0,0,0,.35)"})}
+setInterval(()=>{tickNow();flagCheck();paint()},100);
+/* ---------- game end / net bar ---------- */
+function bar(){let b=$("netbar");if(!b){b=document.createElement("div");b.id="netbar";b.style.cssText="display:none;gap:8px;align-items:center;flex-wrap:wrap;margin:6px 0;font-weight:600";const lg=$("log");lg.parentNode.insertBefore(b,lg)}return b}
+function drawBar(extra){const b=bar();if(!netOn){b.style.display="none";return}b.style.display="flex";b.innerHTML="";
+ const t=document.createElement("span");t.textContent="🌐 vs "+NETNAME+" · "+LBL[tmode];b.appendChild(t);
+ const r=document.createElement("button");r.textContent="🏳 Resign";r.onclick=()=>{if(over||!confirm("Resign this game?"))return;send({t:"resign"});end("You resigned — "+NETNAME+" wins.")};b.appendChild(r);
+ const d=document.createElement("button");d.textContent="🤝 Offer draw";d.onclick=()=>{send({t:"draw"});msg("Draw offered…");d.disabled=true};b.appendChild(d);
+ if(extra==="offer"){const a=document.createElement("button"),n=document.createElement("button");a.textContent="✅ Accept draw";n.textContent="❌ Decline";a.onclick=()=>{send({t:"drawok"});end("Draw agreed.")};n.onclick=()=>{send({t:"drawno"});drawBar()};b.append(a,n)}}
+function netFinish(){if(!netOn)return;netOn=false;send({t:"done"});room=null;inbox.length=0;if(pending){const p=pending;pending=null;p(null)}drawBar()}
+{const _e=end;end=function(){const was=over;_e.apply(this,arguments);if(!was&&over)netFinish()}}
+/* ---------- websocket ---------- */
+function connect(){return new Promise((res,rej)=>{if(ws&&ws.readyState===1&&wsReady)return res();
+ const u=addr(),s=sess();if(!u)return rej(new Error("noserver"));if(!s)return rej(new Error("login"));
+ try{ws&&ws.close()}catch(e){}wsReady=false;let done=false;ws=new WebSocket(u);const w=ws;
+ const to=setTimeout(()=>{if(!done){done=true;try{w.close()}catch(e){}rej(new Error("timeout"))}},12000);
+ w.onopen=()=>w.send(JSON.stringify({t:"hi",tok:s.t}));
+ w.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(x){return}
+  if(m.t==="ok"&&!done){done=true;clearTimeout(to);wsReady=true;onlineN=m.online||0;return res()}
+  if(m.t==="err"&&!done){done=true;clearTimeout(to);return rej(new Error(m.e))}
+  onMsg(m)};
+ w.onclose=()=>{if(w!==ws)return;wsReady=false;if(!done){done=true;clearTimeout(to);rej(new Error("closed"))}
+  if(searching){stopSearch();msg("Connection lost — search cancelled.")}
+  if(netOn&&!over)end("Connection lost — game abandoned.")};
+ w.onerror=()=>{}})}
+function onMsg(m){
+ if(m.t==="wait"){onlineN=m.online||onlineN;return}
+ if(m.t==="match")return matched(m);
+ if(!netOn)return;
+ if(m.t==="mv"){inbox.push(m);if(pending){const p=pending;pending=null;p(inbox.shift())}return}
+ if(m.t==="resign")return end(NETNAME+" resigned — "+res(myC));
+ if(m.t==="flag")return end("⏱ "+NETNAME+" ran out of time — "+res(myC));
+ if(m.t==="left")return end(NETNAME+" disconnected — "+res(myC));
+ if(m.t==="draw"){msg("🤝 "+NETNAME+" offers a draw");drawBar("offer");return}
+ if(m.t==="drawok")return end("Draw agreed.");
+ if(m.t==="drawno"){msg(NETNAME+" declined the draw.");drawBar()}}
+/* ---------- searching ---------- */
+function stopSearch(){searching=false;clearInterval(tk);const b=$("mmFind");if(b)b.textContent="🌐 Find online match"}
+async function find(){
+ if(searching){send({t:"cancel"});stopSearch();msg("Search cancelled.");return}
+ if(mode==="play"&&!over)return msg("Finish or leave the current game first.");
+ if(!sess()){msg("You need an account first — log in or sign up.");try{$("acc").click()}catch(e){}return}
+ if(!addr()){msg("No server is set up yet.");return}
+ msg("Connecting…");
+ try{await connect()}catch(e){const t={login:"Please log in again (👤).",banned:"This account is banned.",timeout:"The server took too long.",noserver:"No server is set up yet."}[e.message];return msg(t||"Couldn’t reach the matchmaking server ("+e.message+").")}
+ tmode=$("tmr").value;searching=true;t0=Date.now();$("mmFind").textContent="✖ Cancel search";send({t:"find",mode:tmode});
+ const upd=()=>msg("🔎 Searching ("+LBL[tmode]+")… "+mmss(Date.now()-t0)+(onlineN?" · "+onlineN+" online":""));upd();tk=setInterval(upd,250)}
+function matched(m){const took=Date.now()-t0;stopSearch();tmode=m.mode;myC=m.color;room=m.room;NETNAME=m.opp;
+ msg("✅ Match found in "+mmss(took)+" — vs "+m.opp+" (you are "+(myC==="w"?"White":"Black")+")");
+ try{snd&&snd("move")}catch(e){}
+ /* casual standard chess only */
+ ["modNB","modINV","modTWO","modWTF","ill","f960","bm","rm","p2w","pm"].forEach(id=>{const e=$(id);if(e&&e.checked){e.checked=false;e.dispatchEvent(new Event("change"))}});
+ try{$("bsz").value="8";$("bsz").dispatchEvent(new Event("change"))}catch(e){}
+ try{$("pat").value="wb";$("setW").value="std";$("setB").value="std";$("setW").dispatchEvent(new Event("change"));$("setB").dispatchEvent(new Event("change"));$("std").click()}catch(e){}
+ $("tmr").value=tmode;$("ctW").value=myC==="w"?"human":"net";$("ctB").value=myC==="b"?"human":"net";
+ netOn=true;inbox.length=0;pending=null;
+ $("start").click();drawBar();setTimeout(()=>{try{status((myC==="w"?"Your move — you are White.":"You are Black — "+NETNAME+" moves first."))}catch(e){}},50)}
+/* ---------- moves ---------- */
+{const _bp=botPick;botPick=async function(){const c=cur();if(netOn&&NET[c]){try{$("think").textContent=NETNAME+" is thinking…"}catch(e){}
+  for(;;){const m=inbox.length?inbox.shift():await new Promise(r=>pending=r);if(!m||over)return null;
+   if(m.ms>0)CLK[c]=m.ms;CLK.last=Date.now();
+   const L=legal(S,c).filter(q=>q.k==="m"&&q.from===m.m.f&&q.to===m.m.to);const mv=L.find(q=>(q.promo||"")===(m.m.pr||""))||L[0];
+   if(mv)return mv;end("Game out of sync — stopped.");return null}}
+  return _bp.apply(this,arguments)}}
+{const _a=act;act=async function(m){const c=cur();if(netOn&&!NET[c]&&m&&m.k==="m"&&!over){tickNow();send({t:"mv",m:{f:m.from,to:m.to,pr:m.promo||""},ms:Math.round(CLK[c])})}return _a.apply(this,arguments)}}
+/* ---------- start / back ---------- */
+{const _s=$("start").onclick;$("start").onclick=function(){const r=_s.apply(this,arguments);if(mode==="play"){initClock(netOn?tmode:$("tmr").value);if(netOn)drawBar()}return r}}
+{const _b=$("back").onclick;$("back").onclick=function(){if(netOn&&!over&&!confirm("Leave the online game? You will lose."))return;if(netOn&&!over){send({t:"resign"})}const r=_b.apply(this,arguments);CLK.on=false;netFinish();return r}}
+$("mmFind").onclick=find;
 })();
 </script>
 </body></html>
