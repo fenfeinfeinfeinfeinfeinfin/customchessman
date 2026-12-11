@@ -1,6 +1,6 @@
 // Custom Chess, Man — Workshop + Accounts server (Cloudflare Worker + KV binding named "KV" + Durable Object binding named "LOBBY")
 // MODERATORS: only these usernames (case-insensitive) get moderator powers. Add more names to the list.
-const MODS = ["customchessman"];
+const MODS = ["customchessman"];   // the owner: always a moderator, and the only one who can add/remove other moderators
 
 const CORS = {"Access-Control-Allow-Origin":"*","Access-Control-Allow-Methods":"GET,POST,OPTIONS","Access-Control-Allow-Headers":"Content-Type,Accept"};
 const J = (o, s = 200) => new Response(JSON.stringify(o), {status: s, headers: {...CORS, "Content-Type": "application/json"}});
@@ -10,6 +10,7 @@ const kj = async (env, k) => { const v = await env.KV.get(k); return v ? JSON.pa
 const kp = (env, k, v, o) => env.KV.put(k, JSON.stringify(v), o);
 const nameOk = u => /^[A-Za-z0-9_-]{2,20}$/.test(u);
 const isMod = l => MODS.includes(l);
+const isModA = async (env, l) => MODS.includes(l) || (((await kj(env, "mods")) || []).includes(l));
 const banWhy = async (env, l) => (((await kj(env, "banr")) || {})[l]) || "";
 async function hashPw(p, salt) {
   const k = await crypto.subtle.importKey("raw", new TextEncoder().encode(p), "PBKDF2", false, ["deriveBits"]);
@@ -20,7 +21,7 @@ async function auth(env, t) {
   const s = await kj(env, "s:" + t); if (!s) return null;
   const a = await kj(env, "u:" + s.u); if (!a) return null;
   const bans = (await kj(env, "bans")) || [];
-  a.l = s.u; a.banned = !!a.banned || bans.includes(s.u); a.mod = isMod(s.u);
+  a.l = s.u; a.banned = !!a.banned || bans.includes(s.u); a.mod = await isModA(env, s.u);
   return a;
 }
 const pub = a => ({ok: true, u: a.name, mod: a.mod, data: a.data || {}, likes: a.likes || []});
@@ -58,7 +59,7 @@ async function act(b, env) {
     const acct = {name: u, salt, hash: await hashPw(p, salt), created: Date.now(), data: {}, likes: []};
     await kp(env, "u:" + l, acct);
     const t = await newSession(env, l);
-    return J({...pub({...acct, mod: isMod(l)}), t});
+    return J({...pub({...acct, mod: await isModA(env, l)}), t});
   }
   if (a0 === "login") {
     const u = String(b.u || "").trim(), p = String(b.p || ""), l = u.toLowerCase();
@@ -71,7 +72,7 @@ async function act(b, env) {
     if (a.banned || bans.includes(l)) return J({err: "banned", why: await banWhy(env, l)}, 403);
     if (fails) await env.KV.delete(fk);
     const t = await newSession(env, l);
-    return J({...pub({...a, mod: isMod(l)}), t});
+    return J({...pub({...a, mod: await isModA(env, l)}), t});
   }
   if (a0 === "logout") { if (b.t) await env.KV.delete("s:" + b.t); return J({ok: true}); }
 
@@ -122,12 +123,23 @@ async function act(b, env) {
     if (x.uid !== a.l && !a.mod) return J({err: "forbidden"}, 403);
     doc.items = doc.items.filter(y => y.id !== x.id); await saveDoc(); return J({ok: true});
   }
+  if (a0 === "modlist") { if (!MODS.includes(a.l)) return J({err: "forbidden"}, 403); return J({ok: true, mods: (await kj(env, "mods")) || []}); }
+  if (a0 === "setmod") {
+    if (!MODS.includes(a.l)) return J({err: "forbidden"}, 403);
+    const u = String(b.u || "").trim(), l = u.toLowerCase();
+    if (!nameOk(u)) return J({err: "badname"}, 400);
+    if (MODS.includes(l)) return J({err: "owner"}, 400);
+    let mods = (await kj(env, "mods")) || [];
+    if (b.on) { if (!mods.includes(l)) mods.push(l); } else mods = mods.filter(x => x !== l);
+    await kp(env, "mods", mods);
+    return J({ok: true, mods, existed: !!(await kj(env, "u:" + l))});
+  }
   if (a0 === "banlist") { if (!a.mod) return J({err: "forbidden"}, 403); return J({ok: true, bans: (await kj(env, "bans")) || [], why: (await kj(env, "banr")) || {}}); }
   if (a0 === "ban") {
     if (!a.mod) return J({err: "forbidden"}, 403);
     const u = String(b.u || "").trim(), l = u.toLowerCase();
     if (!nameOk(u)) return J({err: "badname"}, 400);
-    if (isMod(l)) return J({err: "modtarget"}, 400);
+    if (await isModA(env, l)) return J({err: "modtarget"}, 400);
     let bans = (await kj(env, "bans")) || [];
     if (b.on) { if (!bans.includes(l)) bans.push(l); } else bans = bans.filter(x => x !== l);
     await kp(env, "bans", bans);
@@ -194,12 +206,15 @@ export class Lobby {
       const mv = m.m || {};
       const ok = Number.isInteger(mv.f) && Number.isInteger(mv.to) && mv.f >= 0 && mv.f < 64 && mv.to >= 0 && mv.to < 64;
       if (!ok) return;
-      const o = (a.mode || "").endsWith("+c") && m.o && typeof m.o === "object" && JSON.stringify(m.o).length < 3000 ? m.o : undefined;
+      const o = m.o && typeof m.o === "object" && JSON.stringify(m.o).length < 3000 ? m.o : undefined;
       for (const p of this.peers(a.room, ws)) this.send(p, {t:"mv", m:{f: mv.f, to: mv.to, pr: typeof mv.pr === "string" ? mv.pr.slice(0, 1) : ""}, o, ms: Number(m.ms) || 0});
       return;
     }
     if (m.t === "setup") {
-      if (!(a.mode || "").endsWith("+c") || !Array.isArray(m.p) || m.p.length > 40 || JSON.stringify(m.p).length > 12000) return;
+      const owner = String(a.u || "").toLowerCase() === "customchessman";
+      if (!Array.isArray(m.p) || m.p.length > 40 || JSON.stringify(m.p).length > 12000) return;
+      /* classic rooms only carry setups sent by CustomChessMan; Custom rooms carry both sides' */
+      if (!(a.mode || "").endsWith("+c") && !owner) return;
       for (const p of this.peers(a.room, ws)) this.send(p, {t:"setup", p: m.p});
       return;
     }
